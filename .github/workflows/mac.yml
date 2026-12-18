@@ -75,16 +75,3 @@ jobs:
         run: |
           sleep 300
           gh workflow run mac.yml --repo "${{ github.repository }}" -f attempt="$((${{ inputs.attempt }} + 1))" -f notes="${{ inputs.notes }}" -f fix="${{ inputs.fix }}" -f publish="${{ inputs.publish }}"
-\n\n'"Mac-only fix. ${{ inputs.notes }}"
-          gh release create "v$VERSION" pc/dist/VODVault-$VERSION-mac-*.zip pc/dist/VODVault-$VERSION-mac-*.dmg --repo "${{ github.repository }}" --title "VODVault $VERSION for Mac" --notes "$NOTES"
-  retry:
-    # GitHub's Macs are sometimes all busy and the build is cancelled before it starts. Try again later by itself (up to 8 times, 5 minutes apart).
-    needs: build
-    if: ${{ always() && needs.build.result == 'cancelled' && fromJSON(inputs.attempt) < 8 }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Wait, then start again
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          sleep 300
-          gh workflow run mac.yml --repo "${{ github.repository }}" -f attempt="$((${{ inputs.attempt }} + 1))" -f notes="${{ inputs.notes }}" -f fix="${{ inputs.fix }}" -f publish="${{ inputs.publish }}"
