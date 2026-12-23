@@ -60,6 +60,9 @@ jobs:
         run: |
           VERSION="${{ steps.v.outputs.version }}"
           PCV=$(node -p "require('./pc/package.json').version")
+          # GitHub's Mac can be very late: if this version or a newer one is already out (released from the Mac meanwhile), publish nothing
+          OUT=$(gh release view --repo "${{ github.repository }}" --json tagName -q .tagName 2>/dev/null || echo ""); OUT=${OUT#v}
+          if [ -n "$OUT" ] && [ "$(printf '%s\n%s\n' "$VERSION" "$OUT" | sort -V | tail -1)" = "$OUT" ]; then echo "Mac $OUT is already out, so $VERSION is not published."; exit 0; fi
           # the Mac update description is the PC's, word for word
           gh release view "v$PCV" --repo Quatro62/vodvault-releases --json body -q .body > notes.txt
           if [ "${{ inputs.fix }}" = "true" ]; then printf '\n\nMac-only fix. %s\n' "${{ inputs.notes }}" >> notes.txt; fi
